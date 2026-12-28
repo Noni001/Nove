@@ -888,11 +888,7 @@ function toggleMobileMenu(){
 
 
 function showNotifications(){
-
-  alert(
-    "Admin notifications will be connected to the backend."
-  );
-
+  window.location.href="admin-notifications.html";
 }
 
 
@@ -1031,10 +1027,8 @@ function logoutAdmin(){
 
   if(confirmed){
 
-    localStorage.removeItem("nova_admin_session");
-
-    window.location.href =
-      "admin-login.html";
+    await window.supabaseClient.auth.signOut();
+    window.location.href = "admin-login.html";
 
   }
 
