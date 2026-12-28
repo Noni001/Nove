@@ -433,236 +433,10 @@ body{padding-bottom:92px}
 
         <strong>Deposit request workflow</strong><br>
 
-        Select an example plan and submit a deposit
+        Enter the amount you wish to deposit and submit a deposit
         request. This interface does not process real
         payments until a legitimate payment provider
         is connected.
-
-    </div>
-
-
-    <div class="card">
-
-        <h2>
-            Choose a plan
-        </h2>
-
-
-        <div class="plans">
-
-
-            <div
-                class="plan"
-                onclick="selectPlan(this,'Basic')"
-            >
-
-                <div class="plan-top">
-
-                    <h3>
-                        Basic
-                    </h3>
-
-                    <span class="plan-badge">
-                        STARTER
-                    </span>
-
-                </div>
-
-                <p class="plan-description">
-                    A simple starting option for exploring
-                    the platform.
-                </p>
-
-                <div class="plan-details">
-
-                    <div>
-
-                        <span>
-                            Minimum
-                        </span>
-
-                        <strong>
-                            $100
-                        </strong>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            Duration
-                        </span>
-
-                        <strong>
-                            Flexible
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="plan"
-                onclick="selectPlan(this,'Standard')"
-            >
-
-                <div class="plan-top">
-
-                    <h3>
-                        Standard
-                    </h3>
-
-                    <span class="plan-badge">
-                        POPULAR
-                    </span>
-
-                </div>
-
-                <p class="plan-description">
-                    Designed for users looking for a
-                    balanced portfolio experience.
-                </p>
-
-                <div class="plan-details">
-
-                    <div>
-
-                        <span>
-                            Minimum
-                        </span>
-
-                        <strong>
-                            $500
-                        </strong>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            Duration
-                        </span>
-
-                        <strong>
-                            Flexible
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="plan"
-                onclick="selectPlan(this,'Classic')"
-            >
-
-                <div class="plan-top">
-
-                    <h3>
-                        Classic
-                    </h3>
-
-                    <span class="plan-badge">
-                        ADVANCED
-                    </span>
-
-                </div>
-
-                <p class="plan-description">
-                    An advanced example portfolio option.
-                </p>
-
-                <div class="plan-details">
-
-                    <div>
-
-                        <span>
-                            Minimum
-                        </span>
-
-                        <strong>
-                            $1,000
-                        </strong>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            Duration
-                        </span>
-
-                        <strong>
-                            Flexible
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="plan"
-                onclick="selectPlan(this,'Premium')"
-            >
-
-                <div class="plan-top">
-
-                    <h3>
-                        Premium
-                    </h3>
-
-                    <span class="plan-badge">
-                        PREMIUM
-                    </span>
-
-                </div>
-
-                <p class="plan-description">
-                    A premium example portfolio option
-                    for larger account balances.
-                </p>
-
-                <div class="plan-details">
-
-                    <div>
-
-                        <span>
-                            Minimum
-                        </span>
-
-                        <strong>
-                            $5,000
-                        </strong>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            Duration
-                        </span>
-
-                        <strong>
-                            Flexible
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
 
     </div>
 
@@ -678,23 +452,6 @@ body{padding-bottom:92px}
 
 
         <form id="depositForm">
-
-
-            <div class="field">
-
-                <label for="selectedPlan">
-                    Selected plan
-                </label>
-
-                <input
-                    type="text"
-                    id="selectedPlan"
-                    value=""
-                    placeholder="Select a plan above"
-                    readonly
-                >
-
-            </div>
 
 
             <div class="field">
@@ -787,10 +544,9 @@ body{padding-bottom:92px}
 
 <script>
 window.supabaseClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
-let selectedPlan="",enabledPaymentMethods=[];
+let enabledPaymentMethods=[];
 const paymentMode=document.getElementById("paymentMode");
 function showMessage(message,kind){const m=document.getElementById("message");m.textContent=message;m.className="message "+kind;m.style.display="block";}
-function selectPlan(element,plan){document.querySelectorAll(".plan").forEach(x=>x.classList.remove("selected"));element.classList.add("selected");selectedPlan=plan;document.getElementById("selectedPlan").value=plan;}
 function updateAmount(){const a=parseFloat(document.getElementById("amount").value)||0;document.getElementById("amountPreview").textContent="$"+a.toFixed(2);}
 function selectedMethod(){return enabledPaymentMethods.find(x=>x.id===paymentMode.value);}
 function renderPaymentDetails(){
@@ -827,7 +583,7 @@ document.getElementById("depositForm").addEventListener("submit",async function(
  const amount=parseFloat(document.getElementById("amount").value),method=selectedMethod(),reference=document.getElementById("paymentReference").value.trim();
  const {data:{user},error:authError}=await window.supabaseClient.auth.getUser();
  if(authError||!user){location.href="login.html";return;}
- if(!selectedPlan||!Number.isFinite(amount)||amount<=0||!method){showMessage("Please select a plan, enter a valid amount and choose an available payment method.","error");return;}
+ if(!Number.isFinite(amount)||amount<=0||!method){showMessage("Please enter a valid amount and choose an available payment method.","error");return;}
  if(method.id==="crypto"&&!method.details){showMessage("This crypto wallet is not fully configured yet. Please contact support.","error");return;}
  if(method.id==="bank"&&(!method.bankName||!method.accountName||!method.accountNumber)){showMessage("Bank transfer details are incomplete. Please contact support.","error");return;}
  if(method.id==="gateway"&&!method.url){showMessage("The payment gateway is not configured yet. Please contact support.","error");return;}
