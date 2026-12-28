@@ -76,7 +76,7 @@ try {
     )
     VALUES (?, ?, ?, ?, 'admin', 'active', 'standard', 'approved', ?)
   `).run(
-    "NovaVest Administrator",
+    "LiveGood Octa Investment Company Administrator",
     username,
     email.toLowerCase(),
     passwordHash,
@@ -89,7 +89,7 @@ try {
   `).run(result.lastInsertRowid);
 
   console.log("=================================");
-  console.log("NovaVest admin created successfully");
+  console.log("LiveGood Octa Investment Company admin created successfully");
   console.log("=================================");
   console.log(`Email: ${email}`);
   console.log(`Username: ${username}`);
