@@ -609,7 +609,7 @@ async function loadProfile(){
  const {data:profile}=await menuClient.from("profiles").select("full_name,username").eq("id",user.id).maybeSingle();
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"Investor";
  document.getElementById("profileName").textContent=name;
- document.getElementById("avatar").textContent=name.split(/\\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
+ document.getElementById("avatar").textContent=name.split(" ").filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
  document.getElementById("username").textContent=profile?.username?"@"+profile.username:user.email||"NovaVest member";
 }
 loadProfile();
