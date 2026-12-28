@@ -244,6 +244,8 @@ body{
   }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 </head>
 
 <body>
@@ -586,91 +588,31 @@ body{
 
 
 <script>
-
-function goBack(){
-
-  if(document.referrer){
-    history.back();
-  }else{
-    window.location.href="dashboard.html";
-  }
-
+const menuClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
+function goBack(){ if(document.referrer){history.back();}else{location.href="dashboard.html";} }
+async function showNotifications(){
+ const {data:{user}}=await menuClient.auth.getUser();
+ if(!user){location.href="login.html";return;}
+ const {count,error}=await menuClient.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("is_read",false);
+ alert(error?"Unable to load notifications.":(count?count+" unread notification(s).":"You have no unread notifications."));
 }
-
-
-function showNotifications(){
-
-  alert("No new notifications.");
-
+function openSupport(){alert("NovaVest support is not connected yet. Please use the contact details provided by the platform owner.");}
+async function logout(){
+ if(!confirm("Are you sure you want to log out?"))return;
+ const {error}=await menuClient.auth.signOut();
+ if(error){alert("Unable to sign out. Please try again.");return;}
+ location.replace("login.html");
 }
-
-
-function openSupport(){
-
-  alert(
-    "NovaVest Support\n\n" +
-    "Support chat will be connected to the production support system."
-  );
-
+async function loadProfile(){
+ const {data:{user},error}=await menuClient.auth.getUser();
+ if(error||!user){location.replace("login.html");return;}
+ const {data:profile}=await menuClient.from("profiles").select("full_name,username").eq("id",user.id).maybeSingle();
+ const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"Investor";
+ document.getElementById("profileName").textContent=name;
+ document.getElementById("avatar").textContent=name.split(/\\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
+ document.getElementById("username").textContent=profile?.username?"@"+profile.username:user.email||"NovaVest member";
 }
-
-
-function logout(){
-
-  const confirmed =
-    confirm("Are you sure you want to log out?");
-
-  if(confirmed){
-
-    localStorage.removeItem("nova_session");
-
-    window.location.href="login.html";
-
-  }
-
-}
-
-
-/* Load saved profile information */
-
-function loadProfile(){
-
-  const savedName =
-    localStorage.getItem("nova_profile_name");
-
-  const savedUsername =
-    localStorage.getItem("nova_username");
-
-  if(savedName){
-
-    document.getElementById("profileName").textContent =
-      savedName;
-
-    const initials =
-      savedName
-      .split(" ")
-      .map(word => word.charAt(0))
-      .join("")
-      .substring(0,2)
-      .toUpperCase();
-
-    document.getElementById("avatar").textContent =
-      initials;
-
-  }
-
-  if(savedUsername){
-
-    document.getElementById("username").textContent =
-      "@" + savedUsername;
-
-  }
-
-}
-
-
 loadProfile();
-
 </script>
 
 </body>
