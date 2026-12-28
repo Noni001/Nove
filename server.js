@@ -35,13 +35,13 @@ const apiLimiter = rateLimit({
 app.use("/api/", apiLimiter);
 
 app.get("/", (req, res) => {
-  res.json({ name: "LiveGood Octa Investment Company API", status: "online", version: "1.0.0" });
+  res.json({ name: "NovaVest API", status: "online", version: "1.0.0" });
 });
 
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
-    service: "LiveGood Octa Investment Company API",
+    service: "NovaVest API",
     timestamp: new Date().toISOString()
   });
 });
@@ -62,7 +62,7 @@ app.use((err, req, res, next) => {
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log("LiveGood Octa Investment Company API");
+    console.log("NovaVest API");
     console.log(`Server running on port ${PORT}`);
   });
 }
