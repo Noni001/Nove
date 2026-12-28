@@ -13,7 +13,7 @@ function generateReference(prefix = "U2U") {
     .toUpperCase()}`;
 }
 
-// Send funds to another NovaVest user
+// Send funds to another LiveGood Octa Investment Company user
 router.post("/transfer", requireAuth, (req, res) => {
   const {
     receiverUsername,
