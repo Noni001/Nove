@@ -242,7 +242,7 @@ body{padding-bottom:92px}
 
     <div class="card balance">
         <small>Available Balance</small>
-        <h2>$0.00</h2>
+        <h2 id="accountBalance">$0.00</h2><small id="withdrawableBalance">Verified available for withdrawal: $0.00</small>
     </div>
 
     <div class="card kyc">
@@ -316,6 +316,8 @@ body{padding-bottom:92px}
 
     </div>
 
+    <div class="card"><h3>Your withdrawal requests</h3><div id="withdrawalHistory" class="info">Loading requests…</div></div>
+
     <div class="card">
         <h3 style="margin-bottom:10px;">
             Withdrawal Information
@@ -352,18 +354,13 @@ body{padding-bottom:92px}
 <script>
 window.supabaseClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
 async function init(){
- const g=await supabaseClient.auth.getUser(); if(!g.data.user){location.href="login.html";return;}
- const w=await supabaseClient.from("wallets").select("balance,promotional_credits").eq("user_id",g.data.user.id).single();
- if(!w.error) document.querySelector(".balance h2").textContent="$"+Number(w.data.balance||0).toFixed(2);
- document.getElementById("withdrawForm").addEventListener("submit",async e=>{
-  e.preventDefault(); const msg=document.getElementById("message"); const amount=Number(document.getElementById("amount").value);
-  const method=document.getElementById("method").value; const destination=document.getElementById("destination").value.trim();
-  if(!amount||amount<=0||!method||!destination){msg.style.display="block";msg.textContent="Complete all fields.";return;}
-  const {data,error}=await supabaseClient.rpc("create_withdrawal_request",{p_user_id:g.data.user.id,p_amount:amount,p_method:method,p_destination:destination,p_reference:"WDR-"+Date.now()});
-  msg.style.display="block"; msg.textContent=error?error.message:"Withdrawal request submitted and is pending review.";
-  if(!error)e.target.reset();
- });
+ const g=await supabaseClient.auth.getUser();if(!g.data.user){location.href="login.html";return;}const uid=g.data.user.id;
+ const w=await supabaseClient.from("wallet_accounts").select("available_balance,virtual_credit").eq("user_id",uid).eq("account_type","funding").maybeSingle();
+ if(!w.error&&w.data){const verified=Number(w.data.available_balance||0),credit=Number(w.data.virtual_credit||0);document.getElementById("accountBalance").textContent="$"+(verified+credit).toFixed(2);document.getElementById("withdrawableBalance").textContent="Verified available for withdrawal: $"+verified.toFixed(2);}
+ await loadWithdrawalHistory(uid);
+ document.getElementById("withdrawForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.getElementById("message"),amount=Number(document.getElementById("amount").value),method=document.getElementById("method").value,destination=document.getElementById("destination").value.trim();if(!amount||amount<=0||!method||!destination){msg.style.display="block";msg.textContent="Complete all fields.";return;}const {error}=await supabaseClient.rpc("create_withdrawal_request",{p_user_id:uid,p_amount:amount,p_method:method,p_destination:destination,p_reference:"WDR-"+Date.now()});msg.style.display="block";msg.textContent=error?error.message:"Withdrawal request submitted for administrator review.";if(!error){e.target.reset();await loadWithdrawalHistory(uid)}});
 }
+async function loadWithdrawalHistory(uid){const {data,error}=await supabaseClient.from("withdrawals").select("amount,method,status,created_at,payment_reference").eq("user_id",uid).order("created_at",{ascending:false}).limit(20);const el=document.getElementById("withdrawalHistory");if(error){el.textContent="Unable to load withdrawal requests.";return;}el.innerHTML=(data||[]).map(x=>"<div style=\"padding:9px 0;border-bottom:1px solid #e5e7eb\"><b>$"+Number(x.amount).toFixed(2)+"</b> · "+String(x.method)+" · "+String(x.status).toUpperCase()+"<div>"+new Date(x.created_at).toLocaleString()+(x.payment_reference?" · Ref: "+String(x.payment_reference):"")+"</div></div>").join("")||"No withdrawal requests yet."}
 function supportMessage(){location.href="menu.html";}
 function openMenu(){location.href="menu.html";}
 document.addEventListener("DOMContentLoaded",init);
