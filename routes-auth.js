@@ -172,8 +172,8 @@ router.post("/register", async (req, res) => {
     `).run(
       userId,
       "system",
-      "Welcome to LiveGood Octa Investment Company",
-      "Your LiveGood Octa Investment Company account has been created successfully."
+      "Welcome to NovaVest",
+      "Your NovaVest account has been created successfully."
     );
 
 
