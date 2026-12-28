@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Menu - LiveGood Octa Investment Company</title>
+<title>Menu - NovaVest</title>
 
 <style>
 *{
@@ -255,7 +255,7 @@ body{
   <button onclick="goBack()">←</button>
 
   <div class="logo">
-    LiveGood Octa Investment Company
+    NovaVest
   </div>
 
   <button onclick="showNotifications()">🔔</button>
@@ -451,7 +451,7 @@ body{
       <div class="menu-text">
         <div class="menu-title">Crypto Card</div>
         <div class="menu-description">
-          Request your LiveGood Octa Investment Company card
+          Request your NovaVest card
         </div>
       </div>
 
@@ -508,7 +508,7 @@ body{
       <div class="menu-text">
         <div class="menu-title">Support</div>
         <div class="menu-description">
-          Contact LiveGood Octa Investment Company support
+          Contact NovaVest support
         </div>
       </div>
 
@@ -536,7 +536,7 @@ body{
 
 
   <div class="info">
-    <strong>LiveGood Octa Investment Company</strong><br>
+    <strong>NovaVest</strong><br>
     Your account menu gives you quick access to your profile,
     wallet, transactions, verification, financial services and
     account settings.
@@ -595,7 +595,7 @@ async function showNotifications(){
  if(error||!user){location.href="login.html";return;}
  location.href="notifications.html";
 }
-function openSupport(){alert("LiveGood Octa Investment Company support is not connected yet. Please use the contact details provided by the platform owner.");}
+function openSupport(){alert("NovaVest support is not connected yet. Please use the contact details provided by the platform owner.");}
 async function logout(){
  if(!confirm("Are you sure you want to log out?"))return;
  const {error}=await menuClient.auth.signOut();
@@ -609,7 +609,7 @@ async function loadProfile(){
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"Investor";
  document.getElementById("profileName").textContent=name;
  document.getElementById("avatar").textContent=name.split(" ").filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
- document.getElementById("username").textContent=profile?.username?"@"+profile.username:user.email||"LiveGood Octa Investment Company member";
+ document.getElementById("username").textContent=profile?.username?"@"+profile.username:user.email||"NovaVest member";
 }
 loadProfile();
 </script>
