@@ -29,21 +29,23 @@ body{padding-bottom:92px}
 <div class="card"><h3>Security reminder</h3><p class="small">Never share your password, email verification link or password-reset link. NovaVest support will never ask you to disclose your password.</p><button class="ghost" id="menuLogoutBtn">Log out securely</button></div>
 </section>
 <section class="section active" id="overview">
-<div class="card"><div class="row"><div><h3 style="margin:0">Market overview</h3><div class="small">Crypto and global stocks</div></div><span class="pill">Market watch</span></div>
-<p class="small">Follow market prices and daily movements. Prices and market availability are supplied by TradingView and may be delayed.</p>
-<div class="tradingview-widget-container" style="width:100%;min-height:430px">
+<div class="grid">
+<div class="card"><div class="row"><h3 style="margin:0">My wallets</h3><span class="pill">Your balances</span></div><div class="row" style="margin-top:15px"><span class="small">Funding account</span><b id="fundingBalance">$0.00</b></div><div class="row" style="margin-top:12px"><span class="small">Trading account</span><b id="tradingBalance">$0.00</b></div><p class="small" style="margin-top:13px">Your balances are available in Wallets &amp; transfer.</p><button class="ghost" data-go="wallets">View wallets</button></div>
+<div class="card"><div class="row"><h3 style="margin:0">Quick actions</h3><span class="pill">Account shortcuts</span></div><div class="actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px"><a class="btn" href="deposit.html" style="text-align:center;text-decoration:none">＋ Deposit</a><a class="btn ghost" href="withdraw.html" style="text-align:center;text-decoration:none">↗ Withdraw</a><button class="ghost" data-go="wallets">Wallets</button><button class="ghost" data-go="plans">Investment plans</button></div></div>
+</div>
+<div class="card">
+<div class="row"><div><h3 style="margin:0">Market overview</h3><div class="small">Live market watch · Crypto and global stocks</div></div><span class="pill">Market data</span></div>
+<p class="small" style="margin:12px 0 16px">Follow selected digital assets and global companies in a compact market ticker. Prices may be delayed.</p>
+<div class="tradingview-widget-container" style="width:100%;min-height:120px">
 <div class="tradingview-widget-container__widget"></div>
 <div class="tradingview-widget-copyright small">Market data by <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView</a></div>
-<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
-{"width":"100%","height":390,"symbolsGroups":[{"name":"Cryptocurrencies","originalName":"Cryptocurrencies","symbols":[{"name":"BINANCE:BTCUSDT","displayName":"Bitcoin"},{"name":"BINANCE:ETHUSDT","displayName":"Ethereum"},{"name":"BINANCE:BNBUSDT","displayName":"BNB"},{"name":"BINANCE:SOLUSDT","displayName":"Solana"},{"name":"BINANCE:XRPUSDT","displayName":"XRP"},{"name":"BINANCE:ADAUSDT","displayName":"Cardano"},{"name":"COINBASE:USDTUSD","displayName":"Tether"}]},{"name":"Stocks","originalName":"Stocks","symbols":[{"name":"NASDAQ:AAPL","displayName":"Apple"},{"name":"NASDAQ:MSFT","displayName":"Microsoft"},{"name":"NASDAQ:NVDA","displayName":"NVIDIA"},{"name":"NASDAQ:TSLA","displayName":"Tesla"},{"name":"NASDAQ:AMZN","displayName":"Amazon"},{"name":"NASDAQ:GOOGL","displayName":"Alphabet"}]}],"showSymbolLogo":true,"isTransparent":true,"colorTheme":"light","locale":"en"}
+<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+{"symbols":[{"proName":"BINANCE:BTCUSDT","title":"Bitcoin"},{"proName":"BINANCE:ETHUSDT","title":"Ethereum"},{"proName":"BINANCE:BNBUSDT","title":"BNB"},{"proName":"BINANCE:SOLUSDT","title":"Solana"},{"proName":"BINANCE:XRPUSDT","title":"XRP"},{"proName":"NASDAQ:AAPL","title":"Apple"},{"proName":"NASDAQ:MSFT","title":"Microsoft"},{"proName":"NASDAQ:NVDA","title":"NVIDIA"},{"proName":"NASDAQ:TSLA","title":"Tesla"},{"proName":"NASDAQ:AMZN","title":"Amazon"}],"showSymbolLogo":true,"isTransparent":false,"displayMode":"adaptive","colorTheme":"light","locale":"en"}
 </script>
-</div></div>
-<div class="grid">
-<div class="card"><h3>My wallets</h3><div class="row"><span class="small">Funding account</span><b id="fundingBalance">$0.00</b></div><div class="row" style="margin-top:10px"><span class="small">Trading account</span><b id="tradingBalance">$0.00</b></div><p class="small">Your wallet balances remain available in Wallets &amp; transfer.</p></div>
-<div class="card"><h3>Quick actions</h3><div class="actions"><a class="btn" href="deposit.html">Deposit</a><a class="btn ghost" href="withdraw.html">Withdraw</a><button class="ghost" data-go="wallets">Wallets &amp; transfer</button><button class="ghost" data-go="plans">Explore plans</button></div></div>
+</div>
+<div class="notice" style="margin-top:14px">Market information is for reference only. It does not execute trades or mean NovaVest holds these assets for you. Market prices can change quickly and may be delayed.</div>
 </div>
 <div class="card"><h3>Recent activity</h3><div id="activity" class="muted">Loading activity…</div></div>
-<div class="notice">Market prices can move quickly and may be delayed. Crypto and stocks can lose value. NovaVest's market overview is for information only; it does not execute trades or mean that NovaVest holds these assets for you.</div>
 </section>
 <section class="section" id="wallets"><div class="grid"><div class="card"><div class="small">Funding Account</div><div class="balance" id="fundingBalance2">$0.00</div><p class="small">For deposits and withdrawals.</p></div><div class="card"><div class="small">Trading Account</div><div class="balance" id="tradingBalance2">$0.00</div><p class="small">For platform trading activity.</p></div></div>
 <div class="card"><h3>Transfer between your wallets</h3><form id="transferForm"><div class="field"><label>From</label><select id="fromAccount"><option value="funding">Funding Account</option><option value="trading">Trading Account</option></select></div><div class="field"><label>To</label><select id="toAccount"><option value="trading">Trading Account</option><option value="funding">Funding Account</option></select></div><div class="field"><label>Amount (USD)</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div><button>Transfer funds</button></form><div class="status" id="transferMsg"></div></div></section>
