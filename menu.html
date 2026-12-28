@@ -578,7 +578,7 @@ async function showNotifications(){
  if(error||!user){location.href="login.html";return;}
  location.href="notifications.html";
 }
-function openSupport(){alert("NovaVest support is not connected yet. Please use the contact details provided by the platform owner.");}
+function openSupport(){location.href="dashboard.html?tab=support";}
 async function logout(){
  if(!confirm("Are you sure you want to log out?"))return;
  const {error}=await menuClient.auth.signOut();
