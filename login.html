@@ -266,6 +266,10 @@ input:focus{
 
         </form>
 
+        <div style="text-align:right;margin-top:14px">
+          <button type="button" id="forgotPassword" style="background:none;border:0;color:#34d399;font-size:13px;font-weight:700;cursor:pointer">Forgot password?</button>
+        </div>
+
 
         <div class="links">
 
@@ -294,6 +298,18 @@ function togglePassword(){
  p.type=p.type==="password"?"text":"password"; b.textContent=p.type==="password"?"Show":"Hide";
 }
 window.supabaseClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
+document.getElementById("forgotPassword").addEventListener("click",async function(){
+ const email=document.getElementById("email").value.trim();
+ const message=document.getElementById("message");
+ if(!email){message.textContent="Enter your account email address first.";message.className="message error";message.style.display="block";document.getElementById("email").focus();return;}
+ const button=this;button.disabled=true;button.textContent="Sending reset link…";
+ try{
+  const {error}=await window.supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/reset-password.html"});
+  if(error){message.textContent=error.message;message.className="message error";}
+  else{message.textContent="If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.";message.className="message success";}
+ }catch(err){message.textContent="Could not send the reset email. Please try again.";message.className="message error";}
+ message.style.display="block";button.disabled=false;button.textContent="Forgot password?";
+});
 document.getElementById("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
  const message=document.getElementById("message"),email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
