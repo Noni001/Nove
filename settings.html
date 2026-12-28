@@ -269,6 +269,8 @@ input[type="checkbox"]:checked::before{
   }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 </head>
 
 <body>
@@ -296,9 +298,9 @@ input[type="checkbox"]:checked::before{
 
     <div class="setting-row">
       <div class="setting-info">
-        <div class="setting-title">Email Notifications</div>
+        <div class="setting-title">Notification Preference (This Device)</div>
         <div class="setting-description">
-          Receive important account and transaction updates.
+          This saves a local preference only; email delivery is not configured.
         </div>
       </div>
 
@@ -354,20 +356,23 @@ input[type="checkbox"]:checked::before{
       <div class="setting-info">
         <div class="setting-title">Two-Factor Authentication</div>
         <div class="setting-description">
-          Add an additional security layer to your account.
+          Two-factor authentication is not enabled in this demo.
         </div>
       </div>
 
-      <input type="checkbox" id="twoFactor">
+      <input type="checkbox" id="twoFactor" disabled>
     </div>
 
-    <button class="secondary-button" onclick="changePassword()">
-      Change Password
-    </button>
+    <label for="currentPassword">Current Password</label>
+    <input id="currentPassword" type="password" autocomplete="current-password" class="select-box" placeholder="Current password">
+    <label for="newPassword">New Password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" class="select-box" placeholder="At least 8 characters">
+    <label for="confirmNewPassword">Confirm New Password</label>
+    <input id="confirmNewPassword" type="password" autocomplete="new-password" class="select-box" placeholder="Repeat new password">
+    <button class="secondary-button" onclick="changePassword()">Change Password</button>
 
     <div class="info-box">
-      For the production version, password changes and two-factor
-      authentication must be handled securely by the backend.
+      Password changes use your authenticated NovaVest account. Two-factor authentication is not currently available.
     </div>
   </section>
 
@@ -419,8 +424,8 @@ input[type="checkbox"]:checked::before{
       and confirmation.
     </p>
 
-    <button class="danger-button" onclick="requestDeletion()">
-      Request Account Deletion
+    <button class="danger-button" disabled>
+      Account Deletion Unavailable in Demo
     </button>
   </section>
 
@@ -468,140 +473,43 @@ input[type="checkbox"]:checked::before{
 
 
 <script>
-
-function goBack(){
-  if(document.referrer){
-    history.back();
-  }else{
-    window.location.href="dashboard.html";
-  }
-}
-
-function showNotifications(){
-  alert("No new notifications.");
-}
-
+const settingsClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
 function savePreferences(){
-
-  localStorage.setItem(
-    "nova_email_notifications",
-    document.getElementById("emailNotifications").checked
-  );
-
-  localStorage.setItem(
-    "nova_transaction_alerts",
-    document.getElementById("transactionAlerts").checked
-  );
-
-  localStorage.setItem(
-    "nova_security_alerts",
-    document.getElementById("securityAlerts").checked
-  );
-
-  localStorage.setItem(
-    "nova_two_factor",
-    document.getElementById("twoFactor").checked
-  );
-
-  localStorage.setItem(
-    "nova_language",
-    document.getElementById("language").value
-  );
-
-  alert("Preferences saved successfully.");
+ ["emailNotifications","transactionAlerts","securityAlerts","language"].forEach(id=>{
+  const el=document.getElementById(id);localStorage.setItem("nova_"+id,el.type==="checkbox"?String(el.checked):el.value);
+ });
+ alert("Preferences saved on this device.");
 }
-
 function loadPreferences(){
-
-  const email =
-    localStorage.getItem("nova_email_notifications");
-
-  const transactions =
-    localStorage.getItem("nova_transaction_alerts");
-
-  const security =
-    localStorage.getItem("nova_security_alerts");
-
-  const twoFactor =
-    localStorage.getItem("nova_two_factor");
-
-  const language =
-    localStorage.getItem("nova_language");
-
-  if(email !== null){
-    document.getElementById("emailNotifications").checked =
-      email === "true";
-  }
-
-  if(transactions !== null){
-    document.getElementById("transactionAlerts").checked =
-      transactions === "true";
-  }
-
-  if(security !== null){
-    document.getElementById("securityAlerts").checked =
-      security === "true";
-  }
-
-  if(twoFactor !== null){
-    document.getElementById("twoFactor").checked =
-      twoFactor === "true";
-  }
-
-  if(language !== null){
-    document.getElementById("language").value = language;
-  }
+ ["emailNotifications","transactionAlerts","securityAlerts","language"].forEach(id=>{
+  const saved=localStorage.getItem("nova_"+id),el=document.getElementById(id);
+  if(saved!==null){if(el.type==="checkbox")el.checked=saved==="true";else el.value=saved;}
+ });
 }
-
-function changePassword(){
-
-  alert(
-    "Password change will be connected to the secure backend authentication system."
-  );
-
+async function requireSignedIn(){
+ const {data:{user},error}=await settingsClient.auth.getUser();
+ if(error||!user){location.replace("login.html");return null;}
+ return user;
 }
-
-function logout(){
-
-  const confirmLogout =
-    confirm("Are you sure you want to log out?");
-
-  if(confirmLogout){
-
-    localStorage.removeItem("nova_session");
-
-    window.location.href="login.html";
-  }
-
+async function changePassword(){
+ const user=await requireSignedIn();if(!user)return;
+ const current=document.getElementById("currentPassword").value,newPass=document.getElementById("newPassword").value,confirmPass=document.getElementById("confirmNewPassword").value;
+ if(!current||newPass.length<8||newPass!==confirmPass){alert("Enter your current password and matching new passwords of at least 8 characters.");return;}
+ const check=await settingsClient.auth.signInWithPassword({email:user.email,password:current});
+ if(check.error){alert("Your current password is incorrect.");return;}
+ const {error}=await settingsClient.auth.updateUser({password:newPass});
+ if(error){alert("Unable to change password: "+error.message);return;}
+ document.getElementById("currentPassword").value="";document.getElementById("newPassword").value="";document.getElementById("confirmNewPassword").value="";
+ alert("Your password has been updated.");
 }
-
-function requestDeletion(){
-
-  const confirmDelete =
-    confirm(
-      "Are you sure you want to request account deletion?"
-    );
-
-  if(confirmDelete){
-
-    alert(
-      "Account deletion request submitted for review."
-    );
-
-  }
-
+async function logout(){
+ if(!confirm("Are you sure you want to log out?"))return;
+ const {error}=await settingsClient.auth.signOut();
+ if(error){alert("Unable to sign out. Please try again.");return;}
+ location.replace("login.html");
 }
-
-function openSupport(){
-
-  alert(
-    "NovaVest Support\n\nSupport chat will be connected to the production support system."
-  );
-
-}
-
-loadPreferences();
-
+function openSupport(){alert("Support is not connected yet. Please use the platform owner's verified support contact.");}
+requireSignedIn();loadPreferences();
 </script>
 
 </body>
