@@ -393,7 +393,7 @@ db.exec(`
 ========================= */
 
 const defaultSettings = [
-  ["platform_name", "LiveGood Octa Investment Company"],
+  ["platform_name", "NovaVest"],
   ["currency", "USD"],
   ["allow_registration", "true"],
   ["email_verification", "true"],
@@ -424,6 +424,6 @@ insertManySettings(defaultSettings);
    DATABASE READY
 ========================= */
 
-console.log("LiveGood Octa Investment Company database initialized.");
+console.log("NovaVest database initialized.");
 
 module.exports = db;
