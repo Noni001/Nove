@@ -446,7 +446,13 @@ input:focus{
 <script>
 window.supabaseClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
 var transactionData=[];
-function escapeTransactionText(value){return String(value??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+function txText(value){return String(value??"");}
+function makeTxNode(tag,text,className){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined)node.textContent=txText(text);
+ return node;
+}
 async function loadTransactions(){
  const {data:{user},error:authError}=await window.supabaseClient.auth.getUser();
  if(authError||!user){location.href="login.html";return;}
@@ -456,7 +462,7 @@ async function loadTransactions(){
   window.supabaseClient.from("withdrawals").select("id,amount,status,method,reference,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(ledger.error||deposits.error||withdrawals.error){
-  document.getElementById("transactionList").innerHTML='<div class="empty"><p>Unable to load your transaction history. Please refresh.</p></div>';return;
+  const list=document.getElementById("transactionList");list.textContent="Unable to load your transaction history. Please refresh.";return;
  }
  const requests=[
   ...(deposits.data||[]).filter(x=>x.status!=="approved").map(x=>({id:"deposit-"+x.id,type:"deposit",status:x.status,amount:Number(x.amount),description:(x.method||"Deposit")+" request · "+x.status,reference:x.reference,created_at:x.created_at})),
@@ -468,13 +474,18 @@ async function loadTransactions(){
 function renderTransactions(){
  const list=document.getElementById("transactionList"),type=document.getElementById("typeFilter").value,search=document.getElementById("searchInput").value.toLowerCase();
  const rows=transactionData.filter(x=>(type==="all"||x.type===type)&&(!search||((x.description||"")+" "+(x.reference||"")).toLowerCase().includes(search)));
- if(!rows.length){list.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>No matching transactions.</p></div>';return;}
- list.innerHTML=rows.map(x=>{
-  const amount=Number(x.amount||0),signed=amount>=0?"+":"−",status=x.status?'<span class="status">'+escapeTransactionText(x.status)+'</span>':"";
-  return '<div class="row" style="padding:14px 0;border-bottom:1px solid #eee"><div><strong>'+escapeTransactionText(x.type||"Transaction")+'</strong><br><small>'+escapeTransactionText(x.description||"")+' · '+escapeTransactionText(x.reference||"")+' · '+new Date(x.created_at).toLocaleString()+' '+status+'</small></div><strong>'+signed+'
-</body>
-</html>+Math.abs(amount).toFixed(2)+'</strong></div>';
- }).join("");
+ list.replaceChildren();
+ if(!rows.length){const empty=makeTxNode("div","No matching transactions.","empty");list.appendChild(empty);return;}
+ rows.forEach(x=>{
+  const amount=Number(x.amount||0),row=makeTxNode("div",undefined,"row");
+  row.style.padding="14px 0";row.style.borderBottom="1px solid #eee";
+  const info=makeTxNode("div"),heading=makeTxNode("strong",x.type||"Transaction");
+  const detail=makeTxNode("small",(x.description||"")+" · "+(x.reference||"")+" · "+new Date(x.created_at).toLocaleString());
+  info.append(heading,document.createElement("br"),detail);
+  if(x.status){detail.append(document.createTextNode(" · "+x.status));}
+  const value=makeTxNode("strong",(amount>=0?"+":"−")+"$"+Math.abs(amount).toFixed(2));
+  row.append(info,value);list.appendChild(row);
+ });
 }
 document.getElementById("typeFilter").addEventListener("change",renderTransactions);
 document.getElementById("searchInput").addEventListener("input",renderTransactions);
