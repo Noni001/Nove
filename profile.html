@@ -262,6 +262,8 @@ input:disabled{
     }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 </head>
 
 <body>
@@ -373,7 +375,7 @@ input:disabled{
             <input
                 type="text"
                 id="username"
-                value="investor"
+                value=""
                 disabled
             >
 
@@ -385,7 +387,8 @@ input:disabled{
             <input
                 type="email"
                 id="email"
-                value="investor@example.com"
+                value=""
+                readonly
                 required
             >
 
@@ -544,83 +547,43 @@ input:disabled{
 
 
 <script>
-
-document.getElementById("profileForm").addEventListener(
-    "submit",
-    function(e){
-
-        e.preventDefault();
-
-        const name =
-            document.getElementById("fullName").value.trim();
-
-        const message =
-            document.getElementById("message");
-
-        if(!name){
-
-            message.style.display = "block";
-
-            message.innerHTML =
-                "Please enter your full name.";
-
-            return;
-        }
-
-        document.getElementById("displayName").textContent =
-            name;
-
-        document.getElementById("avatar").textContent =
-            name.charAt(0).toUpperCase();
-
-        message.style.display = "block";
-
-        message.innerHTML =
-            "Profile changes are ready. The production version will save them securely to your account.";
-
-    }
-);
-
-
-function goKyc(){
-
-    window.location.href = "kyc.html";
-
+const profileClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
+let profileUser=null;
+function profileMessage(text,ok){const el=document.getElementById("message");el.textContent=text;el.style.display="block";el.style.color=ok?"#059669":"#dc2626";}
+async function loadProfile(){
+ const {data:{user},error}=await profileClient.auth.getUser();
+ if(error||!user){location.replace("login.html");return;}
+ profileUser=user;
+ const {data,error:profileError}=await profileClient.from("profiles").select("full_name,username,phone").eq("id",user.id).maybeSingle();
+ if(profileError){profileMessage("Unable to load your profile. Refresh and try again.",false);return;}
+ const name=profile?.full_name||user.user_metadata?.full_name||"Investor";
+ document.getElementById("fullName").value=name;
+ document.getElementById("username").value=profile?.username||"";
+ document.getElementById("email").value=user.email||"";
+ document.getElementById("phone").value=profile?.phone||"";
+ document.getElementById("displayName").textContent=name;
+ document.getElementById("avatar").textContent=name.split(" ").filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
 }
-
-
-function goSettings(){
-
-    window.location.href = "settings.html";
-
-}
-
-
-function supportMessage(){
-
-    alert(
-        "NovaVest Support\n\n" +
-        "Support chat will be connected to the support system in the final version."
-    );
-
-}
-
-
-function openMenu(){
-
-    alert(
-        "NovaVest Menu\n\n" +
-        "Profile\n" +
-        "KYC Verification\n" +
-        "Referrals\n" +
-        "Crypto Loan\n" +
-        "Crypto Card\n" +
-        "U2U Transfer\n" +
-        "Settings"
-    );
-
-}
-
+document.getElementById("profileForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ if(!profileUser){profileMessage("Please sign in again.",false);return;}
+ const fullName=document.getElementById("fullName").value.trim(),phone=document.getElementById("phone").value.trim(),button=this.querySelector('button[type="submit"]');
+ if(!fullName){profileMessage("Please enter your full name.",false);return;}
+ button.disabled=true;button.textContent="Saving…";
+ const {error}=await profileClient.from("profiles").update({full_name:fullName,phone}).eq("id",profileUser.id);
+ if(error){profileMessage("Unable to save profile: "+error.message,false);}
+ else{
+  document.getElementById("displayName").textContent=fullName;
+  document.getElementById("avatar").textContent=fullName.split(" ").filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"NV";
+  profileMessage("Your profile has been saved.",true);
+ }
+ button.disabled=false;button.textContent="Save Changes";
+});
+function goKyc(){location.href="kyc.html";}
+function goSettings(){location.href="settings.html";}
+function supportMessage(){alert("Support is not connected yet. Please use the platform owner's verified support contact.");}
+function openMenu(){location.href="menu.html";}
+loadProfile();
 </script>
 
 </body>
