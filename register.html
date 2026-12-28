@@ -399,22 +399,28 @@ input:focus{
 
 <script>
 function togglePassword(id,button){
- const input=document.getElementById(id); input.type=input.type==="password"?"text":"password"; button.textContent=input.type==="password"?"Show":"Hide";
+ const input=document.getElementById(id);input.type=input.type==="password"?"text":"password";button.textContent=input.type==="password"?"Show":"Hide";
 }
 window.supabaseClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
 document.getElementById("registerForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const message=document.getElementById("message");
- const fullName=document.getElementById("fullName").value.trim(),username=document.getElementById("username").value.trim(),email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,confirmPassword=document.getElementById("confirmPassword").value;
- const referralId=new URLSearchParams(window.location.search).get("ref");
+ const message=document.getElementById("message"),button=this.querySelector('button[type="submit"]');
+ const fullName=document.getElementById("fullName").value.trim(),username=document.getElementById("username").value.trim(),email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value,confirmPassword=document.getElementById("confirmPassword").value;
+ const referralId=new URLSearchParams(location.search).get("ref");
  const referralUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(referralId||"")?referralId:null;
- if(password!==confirmPassword){message.textContent="The passwords do not match.";message.className="message error";message.style.display="block";return;}
- if(password.length<8){message.textContent="Password must contain at least 8 characters.";message.className="message error";message.style.display="block";return;}
- message.textContent="Creating your account...";message.className="message success";message.style.display="block";
- const {data,error}=await window.supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin + "/login.html",data:{full_name:fullName,username,referrer_id:referralUuid}}});
- if(error){message.textContent=error.message;message.className="message error";return;}
- if(data.session){window.location.href="dashboard.html";return;}
- message.textContent="Account created. Check your email to confirm your account, then sign in.";
+ const show=(text,ok=false)=>{message.textContent=text;message.className="message "+(ok?"success":"error");message.style.display="block";};
+ if(!fullName){show("Enter your full name.");return;}
+ if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){show("Username must be 3–30 letters, numbers or underscores.");return;}
+ if(password.length<8){show("Password must contain at least 8 characters.");return;}
+ if(password!==confirmPassword){show("The passwords do not match.");return;}
+ button.disabled=true;button.textContent="Creating account…";show("Creating your account…",true);
+ try{
+  const {data,error}=await window.supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+"/login.html",data:{full_name:fullName,username,referrer_id:referralUuid}}});
+  if(error){show(error.message);return;}
+  if(data.session){location.href="dashboard.html";return;}
+  show("Account created. Check your email to confirm your account, then sign in.",true);
+ }catch(_){show("Unable to create your account right now. Please try again.");}
+ finally{button.disabled=false;button.textContent="Create Account";}
 });
 </script>
 
