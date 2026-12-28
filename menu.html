@@ -591,10 +591,9 @@ body{
 const menuClient=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
 function goBack(){ if(document.referrer){history.back();}else{location.href="dashboard.html";} }
 async function showNotifications(){
- const {data:{user}}=await menuClient.auth.getUser();
- if(!user){location.href="login.html";return;}
- const {count,error}=await menuClient.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).eq("is_read",false);
- alert(error?"Unable to load notifications.":(count?count+" unread notification(s).":"You have no unread notifications."));
+ const {data:{user},error}=await menuClient.auth.getUser();
+ if(error||!user){location.href="login.html";return;}
+ location.href="notifications.html";
 }
 function openSupport(){alert("NovaVest support is not connected yet. Please use the contact details provided by the platform owner.");}
 async function logout(){
