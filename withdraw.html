@@ -213,6 +213,14 @@ select:focus{
         padding-top:35px;
     }
 }
+
+/* Consistent NovaVest navigation on every account page */
+body{padding-bottom:92px}
+.bottom-nav{position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(100%,760px);height:76px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#0a111e;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;z-index:100;box-shadow:0 -5px 22px rgba(0,0,0,.16)}
+.bottom-nav .nav-item{min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9ca3af;text-decoration:none;text-align:center;font-size:10px;font-weight:600;white-space:nowrap}
+.bottom-nav .nav-icon{display:block;font-size:19px;line-height:1.1;margin:0}
+.bottom-nav .nav-item.active{color:#10b981;font-weight:800}
+@media(min-width:761px){.bottom-nav{width:760px;border-radius:16px 16px 0 0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script></head>
 
@@ -332,38 +340,13 @@ select:focus{
     💬
 </div>
 
-<nav class="bottom-nav">
-
-    <a href="dashboard.html" class="nav-item">
-        <span>⌂</span>
-        Home
-    </a>
-
-    <a href="wallet.html" class="nav-item">
-        <span>💳</span>
-        Wallet
-    </a>
-
-    <a href="deposit.html" class="nav-item">
-        <span>＋</span>
-        Deposit
-    </a>
-
-    <a href="withdraw.html" class="nav-item active">
-        <span>↗</span>
-        Withdraw
-    </a>
-
-    <a href="transactions.html" class="nav-item">
-        <span>↔</span>
-        Transactions
-    </a>
-
-    <a href="#" class="nav-item" onclick="openMenu()">
-        <span>☰</span>
-        Menu
-    </a>
-
+<nav class="bottom-nav" aria-label="Main navigation">
+<a href="dashboard.html" class="nav-item"><span class="nav-icon">⌂</span>Home</a>
+<a href="wallet.html" class="nav-item"><span class="nav-icon">◉</span>Wallet</a>
+<a href="deposit.html" class="nav-item"><span class="nav-icon">＋</span>Deposit</a>
+<a href="withdraw.html" class="nav-item active"><span class="nav-icon">↗</span>Withdraw</a>
+<a href="transactions.html" class="nav-item"><span class="nav-icon">☷</span>Transactions</a>
+<a href="menu.html" class="nav-item"><span class="nav-icon">☰</span>Menu</a>
 </nav>
 
 <script>
