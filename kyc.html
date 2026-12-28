@@ -273,75 +273,10 @@ input:focus{
             Identity Information
         </h3>
 
-        <form id="kycForm">
-
-            <label for="fullName">
-                Full Name
-            </label>
-
-            <input
-                type="text"
-                id="fullName"
-                placeholder="Enter your full legal name"
-                required
-            >
-
-
-            <label>
-                Passport / Government ID
-            </label>
-
-            <div class="upload-box">
-
-                <p>
-                    Upload a clear image or PDF of your
-                    passport or accepted government-issued ID.
-                </p>
-
-                <input
-                    type="file"
-                    id="passport"
-                    accept="image/*,.pdf"
-                    required
-                >
-
-            </div>
-
-
-            <label>
-                ID Card
-            </label>
-
-            <div class="upload-box">
-
-                <p>
-                    Upload the required identity document.
-                    Make sure the details are readable.
-                </p>
-
-                <input
-                    type="file"
-                    id="idcard"
-                    accept="image/*,.pdf"
-                    required
-                >
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="btn"
-            >
-                Submit Verification
-            </button>
-
-            <div
-                class="message"
-                id="message"
-            ></div>
-
-        </form>
+        <div class="info-box" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:16px;border-radius:12px;line-height:1.6">
+<strong>KYC verification is not enabled yet.</strong><br>
+NovaVest's demo backend does not currently store or verify identity documents. Please do not upload passports, ID cards or other sensitive documents here.
+</div>
 
     </div>
 
@@ -448,69 +383,8 @@ input:focus{
 
 
 <script>
-
-document.getElementById("kycForm").addEventListener(
-    "submit",
-    function(e){
-
-        e.preventDefault();
-
-        const fullName =
-            document.getElementById("fullName").value.trim();
-
-        const passport =
-            document.getElementById("passport").files[0];
-
-        const idcard =
-            document.getElementById("idcard").files[0];
-
-        const message =
-            document.getElementById("message");
-
-        if(!fullName || !passport || !idcard){
-
-            message.style.display = "block";
-
-            message.innerHTML =
-                "Please complete all required fields and select both documents.";
-
-            return;
-        }
-
-        message.style.display = "block";
-
-        message.innerHTML =
-            "KYC submission interface is ready. Your documents will be securely submitted for review after the backend and protected document-storage system are connected.";
-
-    }
-);
-
-
-function supportMessage(){
-
-    alert(
-        "NovaVest Support\n\n" +
-        "Support chat will be connected to the support system in the final version."
-    );
-
-}
-
-
-function openMenu(){
-
-    alert(
-        "NovaVest Menu\n\n" +
-        "Profile\n" +
-        "KYC Verification\n" +
-        "Referrals\n" +
-        "Crypto Loan\n" +
-        "Crypto Card\n" +
-        "U2U Transfer\n" +
-        "Settings"
-    );
-
-}
-
+function supportMessage(){alert("Support is not connected yet. Please use the platform owner's verified support contact.");}
+function openMenu(){location.href="menu.html";}
 </script>
 
 </body>
