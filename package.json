@@ -1,7 +1,7 @@
 {
-  "name": "livegood-octa-investment-company-backend",
+  "name": "novavest-backend",
   "version": "1.0.0",
-  "description": "LiveGood Octa Investment Company backend API",
+  "description": "NovaVest backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
