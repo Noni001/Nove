@@ -285,6 +285,8 @@ input:focus{
 
     </form>
 
+    <button type="button" id="forgotPassword" style="display:block;margin:16px auto 0;background:none;border:0;color:#10b981;font-size:13px;font-weight:700;cursor:pointer;">Forgot password?</button>
+
 
     <div id="message" class="message"></div>
 
@@ -320,6 +322,21 @@ const supabaseClient = window.supabase.createClient(
 const form = document.getElementById("adminLoginForm");
 const message = document.getElementById("message");
 const submitButton = form.querySelector('button[type="submit"]');
+const forgotButton = document.getElementById("forgotPassword");
+forgotButton.addEventListener("click", async function(){
+  const email = document.getElementById("email").value.trim();
+  if(!email){ showMessage("Enter your admin email first, then tap Forgot password."); document.getElementById("email").focus(); return; }
+  forgotButton.disabled = true;
+  forgotButton.textContent = "Sending reset link…";
+  try{
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password.html"
+    });
+    if(error) showMessage(error.message);
+    else showMessage("If this email belongs to an account, a password-reset link has been sent. Check your inbox and spam folder.", true);
+  }catch(err){ showMessage("Could not send the reset email. Please try again."); }
+  finally{ forgotButton.disabled = false; forgotButton.textContent = "Forgot password?"; }
+});
 
 function showMessage(text, ok=false){
   message.className = "message " + (ok ? "success" : "error");
