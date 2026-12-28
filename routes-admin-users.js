@@ -113,7 +113,7 @@ router.patch("/:id/activate", (req, res) => {
       userId,
       "account",
       "Account Activated",
-      "Your LiveGood Octa Investment Company account has been activated."
+      "Your NovaVest account has been activated."
     );
 
     db.prepare(`
@@ -200,7 +200,7 @@ router.patch("/:id/suspend", (req, res) => {
       userId,
       "account",
       "Account Suspended",
-      "Your LiveGood Octa Investment Company account has been suspended. Please contact support if you believe this was a mistake."
+      "Your NovaVest account has been suspended. Please contact support if you believe this was a mistake."
     );
 
     db.prepare(`
