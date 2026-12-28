@@ -18,7 +18,7 @@ function addColumn(sql, name) {
 }
 
 try {
-  console.log("Starting NovaVest database migration...");
+  console.log("Starting LiveGood Octa Investment Company database migration...");
 
   addColumn(
     "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'",
@@ -56,7 +56,7 @@ try {
   `);
 
   console.log("=================================");
-  console.log("NovaVest migration completed");
+  console.log("LiveGood Octa Investment Company migration completed");
   console.log("=================================");
 
   process.exit(0);
