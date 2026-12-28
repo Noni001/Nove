@@ -1,7 +1,7 @@
 module.exports = function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
-      name: "LiveGood Octa Investment Company API",
+      name: "NovaVest API",
       status: "online",
       backend: "Supabase"
     });
