@@ -235,103 +235,23 @@ input:focus{
 </header>
 
 <main class="container">
-
-    <h1 class="page-title">
-        KYC Verification
-    </h1>
-
-    <p class="subtitle">
-        Verify your identity to unlock account features
-        that require identity verification.
-    </p>
-
-
-    <div class="card status">
-
-        <div class="status-icon">
-            ⚠️
-        </div>
-
-        <div>
-
-            <h3>
-                Verification Required
-            </h3>
-
-            <p>
-                Your account has not been verified yet.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3 style="margin-bottom:18px;">
-            Identity Information
-        </h3>
-
-        <div class="info-box" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:16px;border-radius:12px;line-height:1.6">
-<strong>KYC verification is not enabled yet.</strong><br>
-NovaVest's demo backend does not currently store or verify identity documents. Please do not upload passports, ID cards or other sensitive documents here.
-</div>
-
-    </div>
-
-
-    <div class="card">
-
-        <div class="requirements">
-
-            <h3>
-                Verification Requirements
-            </h3>
-
-            <ul>
-
-                <li>
-                    ✓ Your full legal name must match your
-                    submitted identity document.
-                </li>
-
-                <li>
-                    ✓ Documents should be clear and readable.
-                </li>
-
-                <li>
-                    ✓ Do not upload altered or fraudulent documents.
-                </li>
-
-                <li>
-                    ✓ Submitted documents must be reviewed
-                    securely by the authorized platform team.
-                </li>
-
-            </ul>
-
-        </div>
-
-    </div>
-
-
-    <div class="card">
-
-        <h3 style="margin-bottom:10px;">
-            Privacy & Security
-        </h3>
-
-        <p style="color:#6b7280;line-height:1.5;font-size:14px;">
-            In a production application, identity documents
-            should be uploaded through a secure encrypted
-            backend/storage system with strict access controls.
-            They should not be permanently stored in browser
-            code or exposed publicly.
-        </p>
-
-    </div>
-
+<h1 class="page-title">KYC Verification</h1>
+<p class="subtitle">Submit your identity details and documents for admin review.</p>
+<div class="card status" id="kycStatus"><div class="status-icon">🔒</div><div><h3>Checking verification status…</h3><p>Please wait.</p></div></div>
+<div class="card" id="kycFormCard" style="display:none">
+<h3 style="margin-bottom:16px">Identity information</h3>
+<form id="kycForm">
+<label for="legalName">Full legal name</label><input id="legalName" type="text" required maxlength="160" autocomplete="name">
+<label for="country">Country</label><input id="country" type="text" required maxlength="80" value="Nigeria">
+<label for="documentType">Document type</label><select id="documentType" required><option value="">Select document</option><option value="National ID">National ID</option><option value="International Passport">International Passport</option><option value="Driver's Licence">Driver's Licence</option><option value="Voter's Card">Voter's Card</option></select>
+<label for="frontFile">Document front (required)</label><input id="frontFile" type="file" accept="image/jpeg,image/png,application/pdf" required>
+<label for="backFile">Document back (optional)</label><input id="backFile" type="file" accept="image/jpeg,image/png,application/pdf">
+<label for="selfieFile">Selfie (optional)</label><input id="selfieFile" type="file" accept="image/jpeg,image/png">
+<p style="font-size:13px;color:#6b7280;line-height:1.5;margin:4px 0 16px">Use clear, genuine documents. Files are stored in a private bucket and are only available to you and authorized administrators. Maximum file size: 10 MB each.</p>
+<button class="btn" id="submitKyc" type="submit">Submit for verification</button>
+<div class="message" id="kycMessage"></div>
+</form></div>
+<div class="card"><h3 style="margin-bottom:8px">Privacy</h3><p style="color:#6b7280;line-height:1.5;font-size:14px">Only submit documents required for identity verification. Admin review is manual; submitting documents does not mean your account is verified.</p></div>
 </main>
 
 
@@ -382,9 +302,48 @@ NovaVest's demo backend does not currently store or verify identity documents. P
 </nav>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
-function supportMessage(){alert("Support is not connected yet. Please use the platform owner's verified support contact.");}
+const sb=window.supabase.createClient(window.NOVAVEST_SUPABASE_URL,window.NOVAVEST_SUPABASE_KEY);
+const $=id=>document.getElementById(id);let currentUser;
+function showKycMessage(text,ok=false){const m=$("kycMessage");m.textContent=text;m.style.display="block";m.style.background=ok?"#ecfdf5":"#fef2f2";m.style.color=ok?"#047857":"#b91c1c";}
+function statusCard(title,detail){$("kycStatus").querySelector("h3").textContent=title;$("kycStatus").querySelector("p").textContent=detail;}
+async function initKyc(){
+ const {data:{user},error}=await sb.auth.getUser();
+ if(error||!user){location.replace("login.html");return;}currentUser=user;
+ const {data,error:readError}=await sb.from("kyc_submissions").select("status,review_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ if(readError){statusCard("Could not load status",readError.message);return;}
+ if(data?.status==="verified"){statusCard("Identity verified","Your KYC submission has been approved.");return;}
+ if(data?.status==="pending"||data?.status==="under_review"){statusCard("Under review","Your documents have been submitted. Please wait for admin review.");return;}
+ if(data?.status==="rejected")statusCard("Submission rejected",data.review_note||"Your previous submission was rejected. You may submit a corrected application.");
+ else statusCard("Verification required","Submit your identity information and document to begin.");
+ $("kycFormCard").style.display="block";
+}
+function fileExt(file){if(file.type==="application/pdf")return "pdf";if(file.type==="image/png")return "png";if(file.type==="image/jpeg")return "jpg";throw new Error("Use a JPG, PNG or PDF document.");}
+async function uploadKycFile(file,label){
+ if(!file)return null;if(file.size>10*1024*1024)throw new Error("Each file must be 10 MB or smaller.");
+ const path=currentUser.id+"/"+crypto.randomUUID()+"_"+label+"."+fileExt(file);
+ const {error}=await sb.storage.from("novavest-kyc").upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;return path;
+}
+$("kycForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("submitKyc");button.disabled=true;button.textContent="Uploading securely…";
+ try{
+  const front=$("frontFile").files[0];if(!front)throw new Error("Choose the front of your identity document.");
+  const frontPath=await uploadKycFile(front,"front");
+  const backPath=await uploadKycFile($("backFile").files[0],"back");
+  const selfiePath=await uploadKycFile($("selfieFile").files[0],"selfie");
+  const {error}=await sb.from("kyc_submissions").insert({user_id:currentUser.id,legal_name:$("legalName").value.trim(),country:$("country").value.trim(),document_type:$("documentType").value,document_front_path:frontPath,document_back_path:backPath,selfie_path:selfiePath,status:"pending"});
+  if(error)throw error;
+  showKycMessage("Your KYC documents were submitted. Admin review is required.",true);
+  $("kycFormCard").style.display="none";statusCard("Under review","Your documents have been submitted. Please wait for admin review.");
+ }catch(err){showKycMessage(err.message||"Could not submit your documents.");}
+ finally{button.disabled=false;button.textContent="Submit for verification";}
+});
+function supportMessage(){location.href="support.html";}
 function openMenu(){location.href="menu.html";}
+initKyc();
 </script>
 
 </body>
