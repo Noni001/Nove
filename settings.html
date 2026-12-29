@@ -508,7 +508,7 @@ async function logout(){
  if(error){alert("Unable to sign out. Please try again.");return;}
  location.replace("login.html");
 }
-function openSupport(){alert("Support is not connected yet. Please use the platform owner's verified support contact.");}
+function openSupport(){location.href="support.html";}
 requireSignedIn();loadPreferences();
 </script>
 
